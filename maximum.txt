@@ -1,0 +1,343 @@
+Aim: Implementation of Continuous Integration, Automated Testing and Security Scanning using GitHub Actions (DevSecOps)
+Aim
+To create a web application using HTML, CSS and JavaScript and configure a GitHub Actions workflow to perform automated code validation, code quality analysis, functional testing, vulnerability scanning using Trivy, secret detection using Gitleaks and security report generation on every push or pull request to the master branch.
+Procedure
+Step 1: Create a new GitHub repository
+1.	Open https://github.com and log in to your account.
+2.	Click the + icon and select New repository.
+3.	Enter the repository name as web-helloworld-ci.
+4.	Select the repository visibility as Public.
+5.	Enable Add a README file.
+6.	Click Create repository.
+7.	Open the branch management page and rename the default branch from main to master, if required.
+Step 2: Create the project structure
+Create the following files and folders directly in the GitHub repository using Add file → Create new file.
+web-helloworld-ci/
+│
+├── README.md
+├── index.html
+├── style.css
+├── script.js
+├── script.test.js
+├── .htmlhintrc
+├── .stylelintrc.json
+├── eslint.config.mjs
+│
+└── .github/
+    └── workflows/
+        └── web-ci.yml
+Step 3: Create the HTML file
+Select Add file → Create new file.
+Enter the filename as index.html and paste the following code:
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps CI Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Hello, DevOps!</h1>
+
+        <p>Continuous Integration using GitHub Actions</p>
+
+        <button onclick="showMessage()">Click Me</button>
+
+        <p id="message"></p>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
+Click Commit changes, enter the commit message Created HTML file, select Commit directly to the master branch, and confirm.
+Step 4: Create the CSS file
+Create a file named style.css and paste the following code:
+body {
+    background-color: lightblue;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 50px;
+}
+
+.container {
+    background-color: white;
+    max-width: 500px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+h1 {
+    color: darkblue;
+}
+
+button {
+    background-color: blue;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: darkblue;
+}
+
+#message {
+    color: green;
+    font-weight: bold;
+}
+Click Commit changes and commit directly to the master branch with the message Created CSS file.
+Step 5: Create the JavaScript file
+Create a file named script.js and paste the following code:
+function getMessage() {
+    return "Welcome to DevOps CI!";
+}
+
+function showMessage() {
+    document.getElementById("message").textContent =
+        getMessage();
+}
+
+function add(a, b) {
+    return a + b;
+}
+
+if (typeof module !== "undefined") {
+    module.exports = {
+        getMessage,
+        showMessage,
+        add
+    };
+}
+Click Commit changes and commit directly to the master branch with the message Created JavaScript file.
+Step 6: Create the automated testing file
+Create a file named script.test.js to verify the functionality of the JavaScript application.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const {
+    getMessage,
+    showMessage,
+    add
+} = require("./script.js");
+
+test("Test 1: Verify welcome message", () => {
+    assert.equal(
+        getMessage(),
+        "Welcome to DevOps CI!"
+    );
+});
+
+test("Test 2: Verify message is not empty", () => {
+    assert.ok(getMessage().length > 0);
+});
+
+test("Test 3: Verify addition operation", () => {
+    assert.equal(add(10, 20), 30);
+});
+
+test("Test 4: Verify addition with negative number", () => {
+    assert.equal(add(10, -5), 5);
+});
+
+test("Test 5: Verify button functionality", () => {
+
+    const element = {
+        textContent: ""
+    };
+
+    global.document = {
+        getElementById: () => element
+    };
+
+    try {
+        showMessage();
+        assert.equal(element.textContent, getMessage());
+    } finally {
+        delete global.document;
+    }
+});
+Click Commit changes and commit directly to the master branch with the message Added automated functional tests.
+Step 7: Create the HTMLHint configuration file
+Create a file named .htmlhintrc with the following configuration:
+{
+    "tagname-lowercase": true,
+    "attr-lowercase": true,
+    "attr-value-double-quotes": true,
+    "tag-pair": true,
+    "id-unique": true,
+    "doctype-first": true,
+    "title-require": true
+}
+HTMLHint checks HTML syntax, tag pairing, duplicate IDs and document structure.
+Click Commit changes with the message Added HTML validation configuration.
+Step 8: Create the Stylelint configuration file
+Create a file named .stylelintrc.json with the following configuration:
+{
+    "rules": {
+        "block-no-empty": true,
+        "color-no-invalid-hex": true,
+        "property-no-unknown": true,
+        "declaration-block-no-duplicate-properties": true
+    }
+}
+Stylelint checks CSS properties, colour values, empty blocks and duplicate property declarations.
+Click Commit changes with the message Added CSS validation configuration.
+Step 9: Create the ESLint configuration file
+Create a file named eslint.config.mjs with the following configuration:
+export default [
+    {
+        files: ["script.js"],
+
+        languageOptions: {
+            sourceType: "script",
+
+            globals: {
+                document: "readonly",
+                module: "readonly"
+            }
+        },
+
+        rules: {
+            "no-unused-vars": "error",
+            "no-undef": "error",
+            "eqeqeq": "error",
+            "no-debugger": "error",
+            "no-unreachable": "error"
+        }
+    }
+];
+ESLint performs JavaScript code quality analysis and identifies unused variables, undefined variables, unreachable code and other programming issues.
+Click Commit changes with the message Added JavaScript code quality configuration.
+Step 10: Create the GitHub Actions workflow
+Select Add file → Create new file.
+Enter the filename as:
+.github/workflows/web-ci.yml
+GitHub automatically creates the required folder structure.
+Paste the following YAML code:
+name: Web CI and Security Pipeline
+
+on:
+  push:
+    branches: ["master"]
+
+  pull_request:
+    branches: ["master"]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  code-quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: HTML Validation
+        run: npx --yes htmlhint@1.1.4 index.html
+
+      - name: CSS Validation
+        run: npx --yes stylelint@16 style.css
+
+      - name: JavaScript Syntax Validation
+        run: node --check script.js
+
+      - name: JavaScript Code Quality
+        run: npx --yes eslint@9 script.js
+
+  testing:
+    runs-on: ubuntu-latest
+    needs: code-quality
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Functional Tests
+        run: node --test script.test.js
+
+      - name: Build Status
+        run: echo "BUILD AND TEST SUCCESS"
+
+  security-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Trivy Filesystem Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'json'
+          output: 'trivy-report.json'
+          severity: 'HIGH,CRITICAL'
+          scanners: 'vuln,misconfig,secret'
+          exit-code: '1'
+
+      - name: Upload Trivy Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-security-report
+          path: trivy-report.json
+
+      - name: Gitleaks Code Scan
+        if: always()
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "true"
+
+  pipeline-summary:
+    runs-on: ubuntu-latest
+    needs: [code-quality, testing, security-check]
+    if: always()
+
+    steps:
+      - name: Generate Execution Summary
+        run: |
+          echo "## CI Pipeline Summary" >> $GITHUB_STEP_SUMMARY
+          echo "| Stage | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| Code Quality | ${{ needs.code-quality.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Functional Testing | ${{ needs.testing.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Security Checks | ${{ needs.security-check.result }} |" >> $GITHUB_STEP_SUMMARY
+The workflow uses Gitleaks v3 because Gitleaks v2 is deprecated. Trivy supports filesystem scanning and JSON report generation.
+GitHub+1
+Click Commit changes, enter the commit message Created DevSecOps CI pipeline, select Commit directly to the master branch, and confirm.
+Step 11: Verify the automatic workflow execution
+1.	Open the Actions tab in the GitHub repository.
+2.	Select Web CI and Security Pipeline.
+3.	Click the latest workflow execution.
+4.	Observe the execution of the following four jobs:
+
