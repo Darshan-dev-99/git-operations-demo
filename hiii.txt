@@ -1,0 +1,373 @@
+```bash
+# ============================================
+# DEVOPS LAB - PROGRAM 3
+# DEVSECOPS USING GITHUB ACTIONS
+# ============================================
+
+
+# STEP 1: INSTALL REQUIRED SOFTWARE
+
+sudo apt update
+sudo apt install git nodejs npm -y
+
+
+# STEP 2: CLONE GITHUB REPOSITORY
+
+git clone https://github.com/Darshan-dev-99/web-helloworld-ci.git
+
+cd web-helloworld-ci
+
+
+# STEP 3: CREATE HTML FILE
+
+cat > index.html <<'EOF'
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps CI Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Hello, DevOps!</h1>
+
+        <p>Continuous Integration using GitHub Actions</p>
+
+        <button onclick="showMessage()">Click Me</button>
+
+        <p id="message"></p>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
+EOF
+
+
+# STEP 4: CREATE CSS FILE
+
+cat > style.css <<'EOF'
+body {
+    background-color: lightblue;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 50px;
+}
+
+.container {
+    background-color: white;
+    max-width: 500px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+h1 {
+    color: darkblue;
+}
+
+button {
+    background-color: blue;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: darkblue;
+}
+
+#message {
+    color: green;
+    font-weight: bold;
+}
+EOF
+
+
+# STEP 5: CREATE JAVASCRIPT FILE
+
+cat > script.js <<'EOF'
+function getMessage() {
+    return "Welcome to DevOps CI!";
+}
+
+function showMessage() {
+    document.getElementById("message").textContent =
+        getMessage();
+}
+
+function add(a, b) {
+    return a + b;
+}
+
+if (typeof module !== "undefined") {
+    module.exports = {
+        getMessage,
+        showMessage,
+        add
+    };
+}
+EOF
+
+
+# STEP 6: CREATE AUTOMATED TEST FILE
+
+cat > script.test.js <<'EOF'
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const {
+    getMessage,
+    showMessage,
+    add
+} = require("./script.js");
+
+test("Test 1: Verify welcome message", () => {
+    assert.equal(
+        getMessage(),
+        "Welcome to DevOps CI!"
+    );
+});
+
+test("Test 2: Verify message is not empty", () => {
+    assert.ok(getMessage().length > 0);
+});
+
+test("Test 3: Verify addition operation", () => {
+    assert.equal(add(10, 20), 30);
+});
+
+test("Test 4: Verify addition with negative number", () => {
+    assert.equal(add(10, -5), 5);
+});
+
+test("Test 5: Verify button functionality", () => {
+
+    const element = {
+        textContent: ""
+    };
+
+    global.document = {
+        getElementById: () => element
+    };
+
+    try {
+        showMessage();
+        assert.equal(element.textContent, getMessage());
+    } finally {
+        delete global.document;
+    }
+});
+EOF
+
+
+# STEP 7: CREATE HTMLHINT CONFIGURATION
+
+cat > .htmlhintrc <<'EOF'
+{
+    "tagname-lowercase": true,
+    "attr-lowercase": true,
+    "attr-value-double-quotes": true,
+    "tag-pair": true,
+    "id-unique": true,
+    "doctype-first": true,
+    "title-require": true
+}
+EOF
+
+
+# STEP 8: CREATE STYLELINT CONFIGURATION
+
+cat > .stylelintrc.json <<'EOF'
+{
+    "rules": {
+        "block-no-empty": true,
+        "color-no-invalid-hex": true,
+        "property-no-unknown": true,
+        "declaration-block-no-duplicate-properties": true
+    }
+}
+EOF
+
+
+# STEP 9: CREATE ESLINT CONFIGURATION
+
+cat > eslint.config.mjs <<'EOF'
+export default [
+    {
+        files: ["script.js"],
+
+        languageOptions: {
+            sourceType: "script",
+
+            globals: {
+                document: "readonly",
+                module: "readonly"
+            }
+        },
+
+        rules: {
+            "no-unused-vars": "error",
+            "no-undef": "error",
+            "eqeqeq": "error",
+            "no-debugger": "error",
+            "no-unreachable": "error"
+        }
+    }
+];
+EOF
+
+
+# STEP 10: CREATE GITHUB ACTIONS WORKFLOW
+
+mkdir -p .github/workflows
+
+cat > .github/workflows/web-ci.yml <<'EOF'
+name: Web CI and Security Pipeline
+
+on:
+  push:
+    branches: ["master"]
+
+  pull_request:
+    branches: ["master"]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  code-quality:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: HTML Validation
+        run: npx --yes htmlhint@1.1.4 index.html
+
+      - name: CSS Validation
+        run: npx --yes stylelint@16 style.css
+
+      - name: JavaScript Syntax Validation
+        run: node --check script.js
+
+      - name: JavaScript Code Quality
+        run: npx --yes eslint@9 script.js
+
+  testing:
+    runs-on: ubuntu-latest
+    needs: code-quality
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Functional Tests
+        run: node --test script.test.js
+
+      - name: Build Status
+        run: echo "BUILD AND TEST SUCCESS"
+
+  security-check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Trivy Filesystem Scan
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'json'
+          output: 'trivy-report.json'
+          severity: 'HIGH,CRITICAL'
+          scanners: 'vuln,misconfig,secret'
+          exit-code: '1'
+
+      - name: Upload Trivy Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-security-report
+          path: trivy-report.json
+
+      - name: Gitleaks Code Scan
+        if: always()
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "true"
+
+  pipeline-summary:
+    runs-on: ubuntu-latest
+    needs: [code-quality, testing, security-check]
+    if: always()
+
+    steps:
+      - name: Generate Execution Summary
+        run: |
+          echo "## CI Pipeline Summary" >> $GITHUB_STEP_SUMMARY
+          echo "| Stage | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|---|---|" >> $GITHUB_STEP_SUMMARY
+          echo "| Code Quality | ${{ needs.code-quality.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Functional Testing | ${{ needs.testing.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Security Checks | ${{ needs.security-check.result }} |" >> $GITHUB_STEP_SUMMARY
+EOF
+
+
+# STEP 11: CHECK PROJECT FILES
+
+ls -la
+
+ls -la .github/workflows
+
+
+# STEP 12: RUN FUNCTIONAL TESTS LOCALLY
+
+node --test script.test.js
+
+
+# STEP 13: COMMIT ALL FILES
+
+git add .
+
+git commit -m "Created DevSecOps CI pipeline"
+
+
+# STEP 14: PUSH TO GITHUB
+
+git push origin master
+
+
+# ============================================
+# END OF PROGRAM 3
+# ============================================
+```
