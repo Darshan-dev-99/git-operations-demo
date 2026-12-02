@@ -1,2 +1,113 @@
 ﻿Hello Git World!
 This line is added directly on GitHub.
+
+
+# ==========================================
+# PROGRAM 1: BASIC GIT OPERATIONS
+# ==========================================
+
+
+# STEP 1: CONFIGURE GIT
+
+git config --global user.name "Darshan"
+git config --global user.email "your-email@gmail.com"
+
+git config --list
+
+
+# STEP 2: CREATE LOCAL REPOSITORY
+
+mkdir git-operations-first
+cd git-operations-first
+
+git init
+
+
+# STEP 3: CREATE FILE AND COMMIT
+
+echo "Hello Git World!" > hello.txt
+
+git add hello.txt
+
+git commit -m "Initial commit: Added hello.txt"
+
+git status
+
+
+# STEP 4: CONNECT TO GITHUB REMOTE REPOSITORY
+
+git branch -M master
+
+git remote add origin https://github.com/Darshan-dev-99/git-operations-first.git
+
+git remote -v
+
+
+# STEP 5: PUSH OPERATION
+
+git push -u origin master
+
+
+# STEP 6: FETCH OPERATION
+
+Write-Host ""
+Write-Host "NOW OPEN GITHUB AND EDIT hello.txt"
+Write-Host "Add: This line is added directly on GitHub."
+Write-Host "Commit the changes directly to master."
+Read-Host "Press ENTER after completing GitHub editing"
+
+git fetch origin
+
+git log origin/master --oneline
+
+
+# STEP 7: PULL OPERATION
+
+git pull origin master
+
+cat hello.txt
+
+
+# STEP 8: CREATE AND SWITCH TO FEATURE BRANCH
+
+git checkout -b feature-update
+
+
+# STEP 9: EDIT FILE IN FEATURE BRANCH
+
+echo "This line is from feature branch." >> hello.txt
+
+git add hello.txt
+
+git commit -m "Updated hello.txt in feature branch"
+
+
+# STEP 10: SWITCH BACK TO MASTER
+
+git checkout master
+
+
+# STEP 11: MERGE FEATURE BRANCH
+
+git merge feature-update
+
+
+# STEP 12: PUSH MERGED CHANGES TO GITHUB
+
+git push origin master
+
+
+# STEP 13: VERIFY FINAL RESULT
+
+git status
+
+git log --oneline
+
+git branch
+
+git remote -v
+
+
+# ==========================================
+# END OF PROGRAM 1
+# ==========================================
