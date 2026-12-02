@@ -1,1 +1,173 @@
+```bash
+# ==============================================
+# DEVOPS LAB - PROGRAM 2
+# SPRING BOOT WEB APPLICATION USING MAVEN
+# ==============================================
 
+
+# STEP 1: UPDATE UBUNTU
+
+sudo apt update
+
+
+# STEP 2: INSTALL JAVA 17
+
+sudo apt install openjdk-17-jdk -y
+
+java -version
+
+
+# STEP 3: INSTALL MAVEN
+
+sudo apt install maven -y
+
+mvn -version
+
+
+# STEP 4: CREATE MAVEN PROJECT
+
+mvn archetype:generate \
+-DgroupId=com.example \
+-DartifactId=helloworld \
+-DarchetypeArtifactId=maven-archetype-quickstart \
+-DinteractiveMode=false
+
+
+# STEP 5: ENTER PROJECT DIRECTORY
+
+cd helloworld
+
+
+# STEP 6: CONFIGURE pom.xml
+
+cat > pom.xml <<'EOF'
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/maven-v4_0_0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>helloworld</artifactId>
+    <packaging>jar</packaging>
+    <version>1.0-SNAPSHOT</version>
+
+    <name>helloworld</name>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.0.0</version>
+        <relativePath/>
+    </parent>
+
+    <properties>
+        <java.version>17</java.version>
+    </properties>
+
+    <dependencies>
+
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>3.8.1</version>
+            <scope>test</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
+EOF
+
+
+# STEP 7: CREATE JAVA PACKAGE DIRECTORY
+
+mkdir -p src/main/java/com/example/helloworld
+
+
+# STEP 8: CREATE SPRING BOOT APPLICATION
+
+cat > src/main/java/com/example/helloworld/HelloworldApplication.java <<'EOF'
+package com.example.helloworld;
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@SpringBootApplication
+public class HelloworldApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(HelloworldApplication.class, args);
+    }
+
+    @RestController
+    class HelloWorldController {
+
+        @GetMapping("/hello")
+        public String hello() {
+            return "Hello World!";
+        }
+    }
+}
+EOF
+
+
+# STEP 9: RETURN TO PROJECT ROOT
+
+cd ../../../../..
+
+pwd
+
+ls
+
+
+# STEP 10: BUILD THE APPLICATION
+
+mvn clean install
+
+
+# STEP 11: RUN SPRING BOOT APPLICATION
+
+mvn spring-boot:run
+
+
+# STEP 12: VERIFY IN BROWSER
+# Open Firefox or Chrome and visit:
+# http://localhost:8080/hello
+
+
+# EXPECTED OUTPUT:
+# Hello World!
+
+
+# STEP 13: STOP APPLICATION
+# Press CTRL + C in Terminal
+
+
+# ==============================================
+# END OF PROGRAM 2
+# ==============================================
+```
