@@ -1,0 +1,31 @@
+docker --version
+
+docker login
+
+docker build -t darshandev99/dsce-app:latest .
+
+docker images
+
+docker push darshandev99/dsce-app:latest
+
+docker pull darshandev99/dsce-app:latest
+
+docker run -d -p 8081:80 darshandev99/dsce-app:latest
+
+docker ps
+
+<html>
+<head>
+    <title>Docker Lab 6</title>
+</head>
+<body>
+    <h1>Hello From DSCE</h1>
+    <p>Docker Image Published Successfully!</p>
+</body>
+</html>
+
+FROM nginx:alpine
+
+COPY index.html /usr/share/nginx/html/index.html
+
+EXPOSE 80
