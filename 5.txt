@@ -1,0 +1,26 @@
+docker --version
+
+docker build -t dsce-app .
+
+docker images
+
+docker run -d -p 8080:80 --name dsce-container dsce-app
+
+docker ps
+
+docker stop dsce-container
+
+docker rm dsce-container
+
+
+<html>
+<body>
+    <h1>Hello From DSCE</h1>
+    <p>Welcome to Docker Deployment</p>
+</body>
+</html>
+
+
+FROM nginx:alpine
+COPY index.html /usr/share/nginx/html/index.html
+EXPOSE 80
